@@ -42,7 +42,8 @@ a { color: var(--accent); }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .status { text-transform: capitalize; font-weight: 500; }
 .status-offer { color: #2e7d32; }
-.status-interviewing { color: #b26a00; }
+.status-interviewing, .status-assessment_centre { color: #b26a00; }
+.status-online_assessment { color: #1565c0; }
 .status-rejected, .status-withdrawn { color: var(--muted); }
 @media (max-width: 600px) {
   thead { display: none; }

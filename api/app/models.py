@@ -6,7 +6,9 @@ from pydantic import BaseModel, Field, HttpUrl
 
 class Status(StrEnum):
     APPLIED = "applied"
+    ONLINE_ASSESSMENT = "online_assessment"
     INTERVIEWING = "interviewing"
+    ASSESSMENT_CENTRE = "assessment_centre"
     OFFER = "offer"
     REJECTED = "rejected"
     WITHDRAWN = "withdrawn"

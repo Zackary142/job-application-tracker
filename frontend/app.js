@@ -41,10 +41,10 @@ function render() {
         : document.createTextNode(app.company);
       // append/textContent not innerHTML - avoids xss from notes etc
       const closes = app.closes_on ? `closes ${app.closes_on}` : "";
-      const cells = [company, app.role, app.salary, app.bonus ?? "", where(app), app.status, app.applied_on, closes];
+      const cells = [company, app.role, app.salary, app.bonus ?? "", where(app), STATUS_LABELS[app.status] ?? app.status, app.applied_on, closes];
       cells.forEach((value, i) => {
         const td = document.createElement("td");
-        if (i === 5) td.className = `status status-${value}`;
+        if (i === 5) td.className = `status status-${app.status}`;
         if (i === 7 && closingSoon(app)) td.className = "closing-soon";
         td.append(value);
         tr.append(td);
@@ -61,7 +61,7 @@ function render() {
   );
   document.getElementById("empty").hidden = applications.length > 0;
   showSort();
-  const active = applications.filter((a) => ["applied", "interviewing"].includes(a.status)).length;
+  const active = applications.filter((a) => IN_PROGRESS.includes(a.status)).length;
   const chase = applications.filter(needsFollowUp).length;
   document.getElementById("summary").textContent =
     `${applications.length} applications, ${active} still in progress` +
@@ -76,7 +76,10 @@ function where(app) {
 
 // --- sorting. click a header (or the dropdown on phones), click again to flip it ---
 
-const STATUS_ORDER = ["applied", "interviewing", "offer", "rejected", "withdrawn"];
+// order they happen in, used for sorting
+const STATUS_ORDER = ["applied", "online_assessment", "interviewing", "assessment_centre", "offer", "rejected", "withdrawn"];
+const STATUS_LABELS = { online_assessment: "Online Assessment", assessment_centre: "Assessment Centre" };
+const IN_PROGRESS = ["applied", "online_assessment", "interviewing", "assessment_centre"];
 const sortSelect = document.getElementById("sort-select");
 let sort = { key: "applied_on", dir: "desc" };
 try {

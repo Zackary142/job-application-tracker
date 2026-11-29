@@ -309,3 +309,10 @@ def test_tick_followed_up_from_the_table(client):
     res = client.put(f"/applications/{app['id']}", json={**app, "followed_up": True})
     assert res.status_code == 200
     assert client.get(f"/applications/{app['id']}").json()["followed_up"] is True
+
+
+def test_new_stages(client):
+    app = client.post("/applications", json={**SAMPLE, "status": "online_assessment"}).json()
+    assert app["status"] == "online_assessment"
+    res = client.put(f"/applications/{app['id']}", json={**SAMPLE, "status": "assessment_centre"})
+    assert res.json()["status"] == "assessment_centre"
