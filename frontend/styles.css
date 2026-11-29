@@ -90,3 +90,12 @@ th button.sort[data-dir="desc"]::after { content: " \25BC"; font-size: 0.65rem; 
 @media (max-width: 600px) { .sort-picker { display: flex; } }
 /* lots of columns now, scroll sideways rather than spill out if the window is narrow */
 .table-wrap { overflow-x: auto; border-radius: 10px; }
+/* counts under the title */
+.stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.stat {
+  display: flex; align-items: baseline; gap: 8px; padding: 8px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.stat strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 0.85rem; color: var(--muted); }
+.stat.chase { background: var(--highlight); border-color: var(--highlight-edge); }

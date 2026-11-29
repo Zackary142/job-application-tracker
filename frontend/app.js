@@ -61,11 +61,24 @@ function render() {
   );
   document.getElementById("empty").hidden = applications.length > 0;
   showSort();
-  const active = applications.filter((a) => IN_PROGRESS.includes(a.status)).length;
+  showStats();
+}
+
+// the little count boxes up top. "in the running" = anything not rejected/withdrawn, offers count
+function showStats() {
+  const running = applications.filter((a) => !["rejected", "withdrawn"].includes(a.status)).length;
   const chase = applications.filter(needsFollowUp).length;
-  document.getElementById("summary").textContent =
-    `${applications.length} applications, ${active} still in progress` +
-    (chase ? `, ${chase} to follow up` : "");
+  const stat = (n, label, cls = "") => {
+    const div = Object.assign(document.createElement("div"), { className: `stat ${cls}` });
+    div.append(
+      Object.assign(document.createElement("strong"), { textContent: n }),
+      Object.assign(document.createElement("span"), { textContent: label }),
+    );
+    return div;
+  };
+  const tiles = [stat(applications.length, "applied to"), stat(running, "still in the running")];
+  if (chase) tiles.push(stat(chase, "to follow up", "chase"));
+  document.getElementById("summary").replaceChildren(...tiles);
 }
 
 // "Leeds · hybrid", or just one of them if thats all there is
@@ -79,7 +92,6 @@ function where(app) {
 // order they happen in, used for sorting
 const STATUS_ORDER = ["applied", "online_assessment", "interviewing", "assessment_centre", "offer", "rejected", "withdrawn"];
 const STATUS_LABELS = { online_assessment: "Online Assessment", assessment_centre: "Assessment Centre" };
-const IN_PROGRESS = ["applied", "online_assessment", "interviewing", "assessment_centre"];
 const sortSelect = document.getElementById("sort-select");
 let sort = { key: "applied_on", dir: "desc" };
 try {
@@ -327,7 +339,7 @@ function showAuth(mode, message = "") {
   authSection.hidden = false;
   document.getElementById("tracker").hidden = true;
   document.getElementById("account").hidden = true;
-  document.getElementById("summary").textContent = "";
+  document.getElementById("summary").replaceChildren();
 }
 
 function showTracker() {
