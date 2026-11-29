@@ -69,7 +69,7 @@ function render() {
 }
 
 // "Leeds · hybrid", or just one of them if thats all there is
-const MODES = { remote: "Remote", hybrid: "Hybrid", onsite: "On\u2011site" } // non breaking hyphen;
+const MODES = { remote: "Remote", hybrid: "Hybrid", onsite: "On\u2011site" }; // non breaking hyphen
 function where(app) {
   return [app.location, MODES[app.work_mode]].filter(Boolean).join(" · ");
 }
