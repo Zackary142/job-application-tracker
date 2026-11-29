@@ -84,9 +84,31 @@
       <p id="error" class="error" role="alert"></p>
     </form>
 
+    <!-- headers are hidden on phones so the sort lives here there instead -->
+    <label class="sort-picker">Sort by
+      <select id="sort-select">
+        <option value="applied_on:desc">Applied (newest first)</option>
+        <option value="applied_on:asc">Applied (oldest first)</option>
+        <option value="company:asc">Company (A-Z)</option>
+        <option value="role:asc">Role (A-Z)</option>
+        <option value="location:asc">Location (A-Z)</option>
+        <option value="status:asc">Status</option>
+        <option value="closes_on:asc">Closes (soonest first)</option>
+        <option value="followed_up:asc">Follow up? (not done first)</option>
+      </select>
+    </label>
     <table>
       <thead>
-        <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Closes</th><th>Follow up?</th><th></th></tr>
+        <tr>
+          <th><button type="button" class="sort" data-sort="company">Company</button></th>
+          <th><button type="button" class="sort" data-sort="role">Role</button></th>
+          <th><button type="button" class="sort" data-sort="location">Location</button></th>
+          <th><button type="button" class="sort" data-sort="status">Status</button></th>
+          <th><button type="button" class="sort" data-sort="applied_on">Applied</button></th>
+          <th><button type="button" class="sort" data-sort="closes_on">Closes</button></th>
+          <th><button type="button" class="sort" data-sort="followed_up">Follow up?</button></th>
+          <th></th>
+        </tr>
       </thead>
       <tbody id="rows"></tbody>
     </table>

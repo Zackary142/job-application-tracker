@@ -59,7 +59,7 @@ button.link { background: none; border: none; color: var(--accent); padding: 0; 
 button:disabled { opacity: 0.6; cursor: wait; }
 .closing-soon { color: var(--danger); font-weight: 500; }
 .autofill button { white-space: nowrap; }
-td:nth-child(4), td:nth-child(5) { white-space: nowrap; }
+td:nth-child(5), td:nth-child(6) { white-space: nowrap; }
 /* 2 weeks no reply + not followed up */
 tr.needs-follow-up { background: var(--highlight); }
 tr.needs-follow-up td:first-child { box-shadow: inset 4px 0 0 var(--highlight-edge); }
@@ -71,3 +71,18 @@ label.checkbox { flex-direction: row; align-items: center; gap: 8px; color: var(
   td.follow-up { text-align: left; }
   td.follow-up span { display: inline; font-size: 0.85rem; color: var(--muted); }
 }
+/* clickable headers */
+th button.sort {
+  all: unset; cursor: pointer; font: inherit; color: inherit; white-space: nowrap;
+}
+th button.sort:hover, th button.sort[data-dir="asc"], th button.sort[data-dir="desc"] { color: var(--text); }
+th button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+th button.sort[data-dir="asc"]::after { content: " \25B2"; font-size: 0.65rem; }
+th button.sort[data-dir="desc"]::after { content: " \25BC"; font-size: 0.65rem; }
+/* only on phones, see the media query */
+.sort-picker {
+  display: none; flex-direction: row; align-items: center; gap: 8px;
+  margin-bottom: 8px; font-size: 0.85rem; color: var(--muted);
+}
+.sort-picker select { width: auto; }
+@media (max-width: 600px) { .sort-picker { display: flex; } }

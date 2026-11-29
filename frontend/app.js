@@ -30,7 +30,7 @@ async function request(path, options = {}) {
 
 function render() {
   rows.replaceChildren(
-    ...applications.map((app) => {
+    ...sorted(applications).map((app) => {
       const tr = document.createElement("tr");
       if (needsFollowUp(app)) {
         tr.className = "needs-follow-up";
@@ -42,11 +42,11 @@ function render() {
       // append/textContent not innerHTML - avoids xss from notes etc
       const role = [app.role, app.salary].filter(Boolean).join(" · ");
       const closes = app.closes_on ? `closes ${app.closes_on}` : "";
-      const cells = [company, role, app.status, app.applied_on, closes];
+      const cells = [company, role, where(app), app.status, app.applied_on, closes];
       cells.forEach((value, i) => {
         const td = document.createElement("td");
-        if (i === 2) td.className = `status status-${value}`;
-        if (i === 4 && closingSoon(app)) td.className = "closing-soon";
+        if (i === 3) td.className = `status status-${value}`;
+        if (i === 5 && closingSoon(app)) td.className = "closing-soon";
         td.append(value);
         tr.append(td);
       });
@@ -61,12 +61,81 @@ function render() {
     }),
   );
   document.getElementById("empty").hidden = applications.length > 0;
+  showSort();
   const active = applications.filter((a) => ["applied", "interviewing"].includes(a.status)).length;
   const chase = applications.filter(needsFollowUp).length;
   document.getElementById("summary").textContent =
     `${applications.length} applications, ${active} still in progress` +
     (chase ? `, ${chase} to follow up` : "");
 }
+
+// "Leeds · hybrid", or just one of them if thats all there is
+const MODES = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
+function where(app) {
+  return [app.location, MODES[app.work_mode]].filter(Boolean).join(" · ");
+}
+
+// --- sorting. click a header (or the dropdown on phones), click again to flip it ---
+
+const STATUS_ORDER = ["applied", "interviewing", "offer", "rejected", "withdrawn"];
+const sortSelect = document.getElementById("sort-select");
+let sort = { key: "applied_on", dir: "desc" };
+try {
+  const saved = JSON.parse(localStorage.getItem("sort"));
+  if (saved?.key) sort = saved;
+} catch {} // private mode etc, just use the default
+
+function sortValue(app, key) {
+  if (key === "location") return where(app).toLowerCase();
+  if (key === "status") return STATUS_ORDER.indexOf(app.status);
+  if (key === "followed_up") return app.followed_up ? 1 : 0;
+  const v = app[key];
+  return typeof v === "string" ? v.toLowerCase() : v;
+}
+
+function sorted(list) {
+  const flip = sort.dir === "desc" ? -1 : 1;
+  return [...list].sort((a, b) => {
+    const x = sortValue(a, sort.key);
+    const y = sortValue(b, sort.key);
+    // blanks always go at the bottom whichever way round
+    const xBlank = x == null || x === "";
+    const yBlank = y == null || y === "";
+    if (xBlank || yBlank) return xBlank - yBlank;
+    if (x < y) return -flip;
+    if (x > y) return flip;
+    // ties - newest application first
+    return b.applied_on.localeCompare(a.applied_on);
+  });
+}
+
+function setSort(key, dir) {
+  sort = { key, dir };
+  try { localStorage.setItem("sort", JSON.stringify(sort)); } catch {}
+  render();
+}
+
+function showSort() {
+  document.querySelectorAll("button.sort").forEach((b) => {
+    const on = b.dataset.sort === sort.key;
+    b.dataset.dir = on ? sort.dir : "";
+    b.closest("th").setAttribute("aria-sort", on ? (sort.dir === "asc" ? "ascending" : "descending") : "none");
+  });
+  const value = `${sort.key}:${sort.dir}`;
+  // the dropdown doesnt have every combo, leave it alone if this one isnt in there
+  if ([...sortSelect.options].some((o) => o.value === value)) sortSelect.value = value;
+}
+
+document.querySelectorAll("button.sort").forEach((b) => {
+  b.addEventListener("click", () => {
+    const key = b.dataset.sort;
+    // dates start newest first, everything else a-z
+    const first = key === "applied_on" ? "desc" : "asc";
+    const dir = sort.key === key ? (sort.dir === "asc" ? "desc" : "asc") : first;
+    setSort(key, dir);
+  });
+});
+sortSelect.addEventListener("change", () => setSort(...sortSelect.value.split(":")));
 
 // applied 2+ weeks ago, heard nothing back (still "applied") and not chased yet
 const FOLLOW_UP_DAYS = 14;
