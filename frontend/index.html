@@ -62,6 +62,7 @@
       <label>Applied on <input name="applied_on" type="date" required></label>
       <label>Closes on <input name="closes_on" type="date"></label>
       <label>Salary <input name="salary" maxlength="200"></label>
+      <label>Bonus <input name="bonus" maxlength="200" placeholder="e.g. 10% annual"></label>
       <label>Location <input name="location" maxlength="100"></label>
       <label>Work mode
         <select name="work_mode">
@@ -91,17 +92,22 @@
         <option value="applied_on:asc">Applied (oldest first)</option>
         <option value="company:asc">Company (A-Z)</option>
         <option value="role:asc">Role (A-Z)</option>
+        <option value="salary:desc">Salary (highest first)</option>
+        <option value="bonus:asc">Bonus (A-Z)</option>
         <option value="location:asc">Location (A-Z)</option>
         <option value="status:asc">Status</option>
         <option value="closes_on:asc">Closes (soonest first)</option>
         <option value="followed_up:asc">Follow up? (not done first)</option>
       </select>
     </label>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th><button type="button" class="sort" data-sort="company">Company</button></th>
           <th><button type="button" class="sort" data-sort="role">Role</button></th>
+          <th><button type="button" class="sort" data-sort="salary">Salary</button></th>
+          <th><button type="button" class="sort" data-sort="bonus">Bonus</button></th>
           <th><button type="button" class="sort" data-sort="location">Location</button></th>
           <th><button type="button" class="sort" data-sort="status">Status</button></th>
           <th><button type="button" class="sort" data-sort="applied_on">Applied</button></th>
@@ -112,6 +118,7 @@
       </thead>
       <tbody id="rows"></tbody>
     </table>
+    </div>
     <p id="empty" class="muted" hidden>No applications yet. Add your first one above.</p>
   </main>
 

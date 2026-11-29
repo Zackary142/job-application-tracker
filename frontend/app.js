@@ -40,13 +40,12 @@ function render() {
         ? Object.assign(document.createElement("a"), { href: app.url, textContent: app.company, target: "_blank", rel: "noopener" })
         : document.createTextNode(app.company);
       // append/textContent not innerHTML - avoids xss from notes etc
-      const role = [app.role, app.salary].filter(Boolean).join(" · ");
       const closes = app.closes_on ? `closes ${app.closes_on}` : "";
-      const cells = [company, role, where(app), app.status, app.applied_on, closes];
+      const cells = [company, app.role, app.salary, app.bonus ?? "", where(app), app.status, app.applied_on, closes];
       cells.forEach((value, i) => {
         const td = document.createElement("td");
-        if (i === 3) td.className = `status status-${value}`;
-        if (i === 5 && closingSoon(app)) td.className = "closing-soon";
+        if (i === 5) td.className = `status status-${value}`;
+        if (i === 7 && closingSoon(app)) td.className = "closing-soon";
         td.append(value);
         tr.append(td);
       });
@@ -70,7 +69,7 @@ function render() {
 }
 
 // "Leeds · hybrid", or just one of them if thats all there is
-const MODES = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
+const MODES = { remote: "Remote", hybrid: "Hybrid", onsite: "On\u2011site" } // non breaking hyphen;
 function where(app) {
   return [app.location, MODES[app.work_mode]].filter(Boolean).join(" · ");
 }
@@ -87,10 +86,18 @@ try {
 
 function sortValue(app, key) {
   if (key === "location") return where(app).toLowerCase();
+  if (key === "salary") return salaryNumber(app.salary);
   if (key === "status") return STATUS_ORDER.indexOf(app.status);
   if (key === "followed_up") return app.followed_up ? 1 : 0;
   const v = app[key];
   return typeof v === "string" ? v.toLowerCase() : v;
+}
+
+// "£32,000 - £36,000 a year" -> 32000, "£45k" -> 45000. null if theres no number in it
+function salaryNumber(text) {
+  const m = (text || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)\s*(k\b)?/i);
+  if (!m) return null;
+  return parseFloat(m[1]) * (m[2] ? 1000 : 1);
 }
 
 function sorted(list) {
@@ -129,8 +136,8 @@ function showSort() {
 document.querySelectorAll("button.sort").forEach((b) => {
   b.addEventListener("click", () => {
     const key = b.dataset.sort;
-    // dates start newest first, everything else a-z
-    const first = key === "applied_on" ? "desc" : "asc";
+    // dates + salary start biggest/newest first, everything else a-z
+    const first = ["applied_on", "salary"].includes(key) ? "desc" : "asc";
     const dir = sort.key === key ? (sort.dir === "asc" ? "desc" : "asc") : first;
     setSort(key, dir);
   });

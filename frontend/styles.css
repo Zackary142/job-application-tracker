@@ -11,7 +11,7 @@
 /* display:flex on labels etc beats the hidden attribute otherwise */
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); }
-header, main, .auth { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+header, main, .auth { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 header { padding-top: 32px; }
 h1 { margin: 0 0 4px; font-size: 1.6rem; }
 .muted { color: var(--muted); }
@@ -35,7 +35,8 @@ button.small { padding: 4px 10px; font-size: 0.8rem; }
 .actions { display: flex; gap: 8px; }
 .error { color: var(--danger); margin: 0; grid-column: 1 / -1; }
 table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+td { font-size: 0.92rem; }
 th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 a { color: var(--accent); }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
@@ -59,7 +60,7 @@ button.link { background: none; border: none; color: var(--accent); padding: 0; 
 button:disabled { opacity: 0.6; cursor: wait; }
 .closing-soon { color: var(--danger); font-weight: 500; }
 .autofill button { white-space: nowrap; }
-td:nth-child(5), td:nth-child(6) { white-space: nowrap; }
+td:nth-child(7), td:nth-child(8) { white-space: nowrap; }
 /* 2 weeks no reply + not followed up */
 tr.needs-follow-up { background: var(--highlight); }
 tr.needs-follow-up td:first-child { box-shadow: inset 4px 0 0 var(--highlight-edge); }
@@ -86,3 +87,5 @@ th button.sort[data-dir="desc"]::after { content: " \25BC"; font-size: 0.65rem; 
 }
 .sort-picker select { width: auto; }
 @media (max-width: 600px) { .sort-picker { display: flex; } }
+/* lots of columns now, scroll sideways rather than spill out if the window is narrow */
+.table-wrap { overflow-x: auto; border-radius: 10px; }

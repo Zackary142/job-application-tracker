@@ -27,6 +27,10 @@ class JobAd(BaseModel):
     salary: str | None = Field(
         description="Salary/range as written, currency + period, e.g. '£32,000 - £36,000 a year'"
     )
+    bonus: str | None = Field(
+        description="Bonus/commission on top of salary as written, e.g. '10% annual bonus'. "
+        "Not pension or other perks"
+    )
     experience: str | None = Field(
         description="Experience/qualifications asked for, one line, e.g. '1-2 years AWS, CS degree'"
     )

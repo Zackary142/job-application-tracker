@@ -29,6 +29,7 @@ class ApplicationIn(BaseModel):
     # these are optional, mostly filled in by the job ad auto-fill.
     # old items in dynamo dont have them so they need defaults
     salary: str = Field(default="", max_length=200)
+    bonus: str = Field(default="", max_length=200)
     experience: str = Field(default="", max_length=300)
     closes_on: date | None = None
     location: str = Field(default="", max_length=100)

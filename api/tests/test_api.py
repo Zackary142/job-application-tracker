@@ -148,6 +148,7 @@ def fake_response(stop_reason="end_turn", **overrides):
         "company": "Acme",
         "role": "Junior Cloud Engineer",
         "salary": "£32,000 - £36,000 a year",
+        "bonus": "Up to 10% annual bonus",
         "experience": "Some AWS experience",
         "closes_on": "2026-11-30",
         "location": "London",
@@ -175,6 +176,7 @@ def test_extract_fills_fields(client, fake_ai):
     assert res.status_code == 200
     body = res.json()
     assert body["salary"] == "£32,000 - £36,000 a year"
+    assert body["bonus"] == "Up to 10% annual bonus"
     assert body["closes_on"] == "2026-11-30"
     assert body["work_mode"] == "hybrid"
     # the ad goes in the user message, wrapped in tags

@@ -6,7 +6,7 @@ A small app I use to keep track of job applications: company, role, status, date
 
 ![the tracker with a job link auto-filled into the form](docs/screenshot.png)
 
-_Pasting a job link fills in the form (company, salary, location, experience, skills...) ready to check and save._
+_Pasting a job link fills in the form (company, salary, bonus, location, experience, skills...) ready to check and save._
 
 **Stack:** Python (FastAPI) · AWS Lambda · API Gateway · DynamoDB · Cognito · Bedrock · S3 + CloudFront · Terraform · GitHub Actions
 
