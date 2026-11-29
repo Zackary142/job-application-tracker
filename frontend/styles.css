@@ -1,10 +1,11 @@
 :root {
+  --highlight: #fff4d6; --highlight-edge: #e0a100;
   --bg: #f7f7f8; --surface: #fff; --text: #1d1d1f; --muted: #6b6b70;
   --border: #dcdce0; --accent: #2457d6; --danger: #c62828;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #151517; --surface: #1f1f22; --text: #ececee; --muted: #9a9aa0; --border: #34343a; --accent: #6b93ff; }
+  :root { --bg: #151517; --surface: #1f1f22; --text: #ececee; --muted: #9a9aa0; --border: #34343a; --accent: #6b93ff; --highlight: #3a3018; --highlight-edge: #d89a00; }
 }
 * { box-sizing: border-box; }
 /* display:flex on labels etc beats the hidden attribute otherwise */
@@ -59,3 +60,14 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .closing-soon { color: var(--danger); font-weight: 500; }
 .autofill button { white-space: nowrap; }
 td:nth-child(4), td:nth-child(5) { white-space: nowrap; }
+/* 2 weeks no reply + not followed up */
+tr.needs-follow-up { background: var(--highlight); }
+tr.needs-follow-up td:first-child { box-shadow: inset 4px 0 0 var(--highlight-edge); }
+td.follow-up { text-align: center; }
+td.follow-up span { display: none; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+label.checkbox { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  td.follow-up { text-align: left; }
+  td.follow-up span { display: inline; font-size: 0.85rem; color: var(--muted); }
+}

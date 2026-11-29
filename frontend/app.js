@@ -32,6 +32,10 @@ function render() {
   rows.replaceChildren(
     ...applications.map((app) => {
       const tr = document.createElement("tr");
+      if (needsFollowUp(app)) {
+        tr.className = "needs-follow-up";
+        tr.title = "No reply for 2+ weeks - time to send a follow-up";
+      }
       const company = app.url
         ? Object.assign(document.createElement("a"), { href: app.url, textContent: app.company, target: "_blank", rel: "noopener" })
         : document.createTextNode(app.company);
@@ -46,6 +50,7 @@ function render() {
         td.append(value);
         tr.append(td);
       });
+      tr.append(followUpCell(app));
       const actions = document.createElement("td");
       const wrap = document.createElement("div");
       wrap.className = "row-actions";
@@ -57,8 +62,47 @@ function render() {
   );
   document.getElementById("empty").hidden = applications.length > 0;
   const active = applications.filter((a) => ["applied", "interviewing"].includes(a.status)).length;
+  const chase = applications.filter(needsFollowUp).length;
   document.getElementById("summary").textContent =
-    `${applications.length} applications, ${active} still in progress`;
+    `${applications.length} applications, ${active} still in progress` +
+    (chase ? `, ${chase} to follow up` : "");
+}
+
+// applied 2+ weeks ago, heard nothing back (still "applied") and not chased yet
+const FOLLOW_UP_DAYS = 14;
+function needsFollowUp(app) {
+  if (app.status !== "applied" || app.followed_up) return false;
+  const days = (new Date() - new Date(app.applied_on)) / 86400000;
+  return days >= FOLLOW_UP_DAYS;
+}
+
+// tick box in the table so you dont have to open the edit form
+function followUpCell(app) {
+  const td = document.createElement("td");
+  td.className = "follow-up";
+  const label = document.createElement("label");
+  const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: app.followed_up });
+  box.setAttribute("aria-label", `Followed up with ${app.company}`);
+  box.addEventListener("change", async () => {
+    box.disabled = true;
+    try {
+      // PUT wants the whole thing, extra fields like id get ignored by the api
+      const updated = await request(`/applications/${app.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ ...app, followed_up: box.checked }),
+      });
+      if (updated) Object.assign(app, updated);
+      render();
+    } catch (err) {
+      box.checked = !box.checked;
+      box.disabled = false;
+      errorEl.textContent = err.message;
+    }
+  });
+  // label text only shows on phones where the table headers are hidden
+  label.append(box, Object.assign(document.createElement("span"), { textContent: " Followed up" }));
+  td.append(label);
+  return td;
 }
 
 // still open and closes in the next week
@@ -90,6 +134,7 @@ function startEdit(app) {
   for (const [key, value] of Object.entries(app)) {
     if (form.elements[key]) form.elements[key].value = formValue(value);
   }
+  form.elements.followed_up.checked = Boolean(app.followed_up);
   submitBtn.textContent = "Save changes";
   cancelBtn.hidden = false;
   form.scrollIntoView({ behavior: "smooth" });
@@ -126,6 +171,7 @@ form.addEventListener("submit", async (event) => {
   if (!data.closes_on) delete data.closes_on;
   if (!data.work_mode) delete data.work_mode;
   data.skills = data.skills.split(",").map((s) => s.trim()).filter(Boolean);
+  data.followed_up = form.elements.followed_up.checked; // unticked boxes arent in FormData
   try {
     await request(id ? `/applications/${id}` : "/applications", {
       method: id ? "PUT" : "POST",

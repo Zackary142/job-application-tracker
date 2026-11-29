@@ -292,3 +292,18 @@ def test_ad_text_with_a_link_inside_isnt_treated_as_a_link(client, fake_ai, monk
     res = client.post("/extract", json={"text": f"{AD} apply at {JOB_URL}"})
     assert res.status_code == 200
     assert "url" not in res.json()
+
+
+# --- follow up checkbox ---
+
+
+def test_followed_up_defaults_to_false(client):
+    assert client.post("/applications", json=SAMPLE).json()["followed_up"] is False
+
+
+def test_tick_followed_up_from_the_table(client):
+    # the table sends the whole application back with the box flipped, id and all
+    app = client.post("/applications", json=SAMPLE).json()
+    res = client.put(f"/applications/{app['id']}", json={**app, "followed_up": True})
+    assert res.status_code == 200
+    assert client.get(f"/applications/{app['id']}").json()["followed_up"] is True

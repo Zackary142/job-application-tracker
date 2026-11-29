@@ -75,6 +75,7 @@
       <label class="wide">Experience needed <input name="experience" maxlength="300"></label>
       <label class="wide">Skills <input name="skills" placeholder="comma separated, e.g. AWS, Terraform"></label>
       <label class="wide">Job URL <input name="url" type="url" placeholder="https://"></label>
+      <label class="checkbox wide"><input type="checkbox" name="followed_up"> Sent a follow-up email</label>
       <label class="wide">Notes <textarea name="notes" rows="2" maxlength="2000"></textarea></label>
       <div class="actions wide">
         <button type="submit" id="submit-btn">Add application</button>
@@ -85,7 +86,7 @@
 
     <table>
       <thead>
-        <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Closes</th><th></th></tr>
+        <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Closes</th><th>Follow up?</th><th></th></tr>
       </thead>
       <tbody id="rows"></tbody>
     </table>

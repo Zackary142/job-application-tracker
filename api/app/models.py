@@ -35,6 +35,8 @@ class ApplicationIn(BaseModel):
     work_mode: WorkMode | None = None
     job_type: str = Field(default="", max_length=100)
     skills: list[str] = Field(default_factory=list, max_length=20)
+    # ticked once i've chased them up. 2 weeks with no reply and this unticked = highlighted
+    followed_up: bool = False
 
 
 class Application(ApplicationIn):

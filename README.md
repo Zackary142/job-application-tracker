@@ -1,6 +1,6 @@
 # Job Application Tracker
 
-A small app I use to keep track of job applications: company, role, status, dates, salary and notes. You sign up with your email and only ever see your own applications. You can paste in a job ad (or a link to it) and it fills the form in for you (salary, experience needed, closing date, location, etc.) using Claude on Amazon Bedrock. The app itself is simple on purpose. The main point of the project is everything around it: infrastructure as code, a CI/CD pipeline, and deploying to AWS without any long-lived credentials.
+A small app I use to keep track of job applications: company, role, status, dates, salary and notes. You sign up with your email and only ever see your own applications. You can paste in a job ad (or a link to it) and it fills the form in for you (salary, experience needed, closing date, location, etc.) using Claude on Amazon Bedrock. Anything still sitting on "Applied" after 2 weeks gets highlighted until you tick that you've sent a follow-up email. The app itself is simple on purpose. The main point of the project is everything around it: infrastructure as code, a CI/CD pipeline, and deploying to AWS without any long-lived credentials.
 
 **Live:** https://dbnlo8ssgi74t.cloudfront.net (make an account to try it)
 
