@@ -57,7 +57,7 @@ function render() {
         ? Object.assign(document.createElement("a"), { href: app.url, textContent: app.company, target: "_blank", rel: "noopener" })
         : document.createTextNode(app.company);
       // append/textContent not innerHTML - avoids xss from notes etc
-      // [class, label on phones, value]. label only shows on phones where theres no headers
+      // [class, label, value]. labels sit above the value on the card
       const cells = [
         ["c-company", "", company],
         ["c-role", "", app.role],
@@ -165,27 +165,26 @@ function setSort(key, dir) {
   render();
 }
 
+const sortDir = document.getElementById("sort-dir");
+// dates + salary start biggest/newest first, everything else a-z
+const firstDir = (key) => (["applied_on", "salary"].includes(key) ? "desc" : "asc");
+
 function showSort() {
-  document.querySelectorAll("button.sort").forEach((b) => {
-    const on = b.dataset.sort === sort.key;
-    b.dataset.dir = on ? sort.dir : "";
-    b.closest("th").setAttribute("aria-sort", on ? (sort.dir === "asc" ? "ascending" : "descending") : "none");
-  });
-  const value = `${sort.key}:${sort.dir}`;
-  // the dropdown doesnt have every combo, leave it alone if this one isnt in there
-  if ([...sortSelect.options].some((o) => o.value === value)) sortSelect.value = value;
+  sortSelect.value = sort.key;
+  const words = {
+    applied_on: ["oldest first", "newest first"],
+    closes_on: ["soonest first", "latest first"],
+    deadline_on: ["soonest first", "latest first"],
+    salary: ["lowest first", "highest first"],
+    status: ["applied first", "rejected first"],
+    followed_up: ["not done first", "done first"],
+  }[sort.key] ?? ["A-Z", "Z-A"];
+  sortDir.textContent = `${sort.dir === "asc" ? "\u2191" : "\u2193"} ${words[sort.dir === "asc" ? 0 : 1]}`;
+  sortDir.title = "Flip the order";
 }
 
-document.querySelectorAll("button.sort").forEach((b) => {
-  b.addEventListener("click", () => {
-    const key = b.dataset.sort;
-    // dates + salary start biggest/newest first, everything else a-z
-    const first = ["applied_on", "salary"].includes(key) ? "desc" : "asc";
-    const dir = sort.key === key ? (sort.dir === "asc" ? "desc" : "asc") : first;
-    setSort(key, dir);
-  });
-});
-sortSelect.addEventListener("change", () => setSort(...sortSelect.value.split(":")));
+sortSelect.addEventListener("change", () => setSort(sortSelect.value, firstDir(sortSelect.value)));
+sortDir.addEventListener("click", () => setSort(sort.key, sort.dir === "asc" ? "desc" : "asc"));
 
 // applied 2+ weeks ago, heard nothing back (still "applied") and not chased yet
 const FOLLOW_UP_DAYS = 14;
@@ -234,8 +233,8 @@ function deadlineCell(app) {
     if (!input.value || realYear(input.value)) save(input.value);
     else input.value = app.deadline_on ?? ""; // half typed rubbish, put it back
   });
-  // headers are hidden on phones so it needs saying what the date is
-  td.append(Object.assign(document.createElement("span"), { className: "phone-only", textContent: "Deadline " }), input);
+  // no column headers any more so it needs saying what the date is
+  td.append(Object.assign(document.createElement("span"), { textContent: "Deadline" }), input);
   if (app.deadline_on) {
     const clear = button("\u00d7", () => save(""));
     clear.title = "Done - clear the deadline";
@@ -268,7 +267,7 @@ function followUpCell(app) {
       errorEl.textContent = err.message;
     }
   });
-  // label text only shows on phones where the table headers are hidden
+  // no headers on the cards so the box needs its own label
   label.append(box, Object.assign(document.createElement("span"), { textContent: " Followed up" }));
   td.append(label);
   return td;

@@ -88,42 +88,26 @@
       <p id="error" class="error" role="alert"></p>
     </form>
 
-    <!-- headers are hidden on phones so the sort lives here there instead -->
-    <label class="sort-picker">Sort by
+    <div class="sort-picker">
+      <label for="sort-select">Sort by</label>
       <select id="sort-select">
-        <option value="applied_on:desc">Applied (newest first)</option>
-        <option value="applied_on:asc">Applied (oldest first)</option>
-        <option value="company:asc">Company (A-Z)</option>
-        <option value="role:asc">Role (A-Z)</option>
-        <option value="salary:desc">Salary (highest first)</option>
-        <option value="bonus:asc">Bonus (A-Z)</option>
-        <option value="location:asc">Location (A-Z)</option>
-        <option value="status:asc">Status</option>
-        <option value="closes_on:asc">Closes (soonest first)</option>
-        <option value="deadline_on:asc">Deadline (soonest first)</option>
-        <option value="followed_up:asc">Follow up? (not done first)</option>
+        <option value="applied_on">Applied</option>
+        <option value="company">Company</option>
+        <option value="role">Role</option>
+        <option value="salary">Salary</option>
+        <option value="bonus">Bonus</option>
+        <option value="location">Location</option>
+        <option value="status">Status</option>
+        <option value="closes_on">Closes</option>
+        <option value="deadline_on">Deadline</option>
+        <option value="followed_up">Follow up?</option>
       </select>
-    </label>
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th><button type="button" class="sort" data-sort="company">Company</button></th>
-          <th><button type="button" class="sort" data-sort="role">Role</button></th>
-          <th><button type="button" class="sort" data-sort="salary">Salary</button></th>
-          <th><button type="button" class="sort" data-sort="bonus">Bonus</button></th>
-          <th><button type="button" class="sort" data-sort="location">Location</button></th>
-          <th><button type="button" class="sort" data-sort="status">Status</button></th>
-          <th><button type="button" class="sort" data-sort="applied_on">Applied</button></th>
-          <th><button type="button" class="sort" data-sort="closes_on">Closes</button></th>
-          <th><button type="button" class="sort" data-sort="deadline_on">Outstanding deadline?</button></th>
-          <th><button type="button" class="sort" data-sort="followed_up">Follow up?</button></th>
-          <th></th>
-        </tr>
-      </thead>
+      <button type="button" id="sort-dir" class="secondary small"></button>
+    </div>
+    <!-- still a table underneath, css turns each row into a card -->
+    <table class="cards">
       <tbody id="rows"></tbody>
     </table>
-    </div>
     <p id="empty" class="muted" hidden>No applications yet. Add your first one above.</p>
   </main>
 
