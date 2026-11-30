@@ -307,7 +307,7 @@ function resetForm() {
   form.reset();
   form.elements.id.value = "";
   form.elements.applied_on.valueAsDate = new Date();
-  document.getElementById("ad-text").value = "";
+  document.getElementById("job-paste").value = "";
   autofillMsg.textContent = "";
   submitBtn.textContent = "Add application";
   cancelBtn.hidden = true;
@@ -347,11 +347,11 @@ cancelBtn.addEventListener("click", resetForm);
 
 // --- paste a job ad, ai fills the form in. you still check it and hit save ---
 
-const autofillBtn = document.getElementById("autofill-btn");
-const autofillMsg = document.getElementById("autofill-msg");
+const autofillBtn = document.getElementById("fill-btn");
+const autofillMsg = document.getElementById("fill-msg");
 
 autofillBtn.addEventListener("click", async () => {
-  const text = document.getElementById("ad-text").value.trim();
+  const text = document.getElementById("job-paste").value.trim();
   if (text.length < 12) {
     autofillMsg.textContent = "Paste the job ad or a link in first.";
     return;
@@ -418,7 +418,7 @@ function showTracker() {
     document.getElementById("account").hidden = false;
   }
   // auto-fill is only switched on for some accounts
-  document.getElementById("autofill").hidden = Auth.enabled && !Auth.groups().includes("autofill");
+  document.getElementById("job-import").hidden = Auth.enabled && !Auth.groups().includes("autofill");
   resetForm();
   load();
 }

@@ -39,13 +39,13 @@
   <main id="tracker" hidden>
     <form id="app-form">
       <input type="hidden" name="id">
-      <div id="autofill" class="autofill wide" hidden>
+      <div id="job-import" class="job-import wide" hidden>
         <label>Paste a job ad or a link to it to fill this in
-          <textarea id="ad-text" rows="3" maxlength="20000" placeholder="Paste the job description, or a link to the job"></textarea>
+          <textarea id="job-paste" rows="3" maxlength="20000" placeholder="Paste the job description, or a link to the job"></textarea>
         </label>
         <div class="actions">
-          <button type="button" id="autofill-btn" class="secondary">Auto-fill</button>
-          <span id="autofill-msg" class="muted"></span>
+          <button type="button" id="fill-btn" class="secondary">Auto-fill</button>
+          <span id="fill-msg" class="muted"></span>
         </div>
       </div>
       <label>Company <input name="company" required maxlength="100"></label>
