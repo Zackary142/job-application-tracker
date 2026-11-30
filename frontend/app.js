@@ -42,6 +42,8 @@ function render() {
   rows.replaceChildren(
     ...sorted(applications).map((app) => {
       const tr = document.createElement("tr");
+      // dead ones fade into the background
+      if (["rejected", "withdrawn"].includes(app.status)) tr.className = "closed";
       if (needsFollowUp(app)) {
         tr.className = "needs-follow-up";
         tr.title = "No reply for 2+ weeks - time to send a follow-up";
