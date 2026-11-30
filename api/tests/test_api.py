@@ -326,3 +326,10 @@ def test_extract_cuts_long_values_to_what_save_accepts(client, fake_ai):
     assert len(body["experience"]) <= 500
     saved = client.post("/applications", json={**SAMPLE, **body})
     assert saved.status_code == 201
+
+
+def test_deadline_set_and_cleared(client):
+    app = client.post("/applications", json={**SAMPLE, "deadline_on": "2026-12-04"}).json()
+    assert app["deadline_on"] == "2026-12-04"
+    res = client.put(f"/applications/{app['id']}", json={**app, "deadline_on": None})
+    assert res.json()["deadline_on"] is None

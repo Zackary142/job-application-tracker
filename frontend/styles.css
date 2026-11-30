@@ -1,11 +1,12 @@
 :root {
   --highlight: #fff4d6; --highlight-edge: #e0a100;
+  --deadline: #fff59d; --deadline-edge: #f2c200;
   --bg: #f7f7f8; --surface: #fff; --text: #1d1d1f; --muted: #6b6b70;
   --border: #dcdce0; --accent: #2457d6; --danger: #c62828;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #151517; --surface: #1f1f22; --text: #ececee; --muted: #9a9aa0; --border: #34343a; --accent: #6b93ff; --highlight: #3a3018; --highlight-edge: #d89a00; }
+  :root { --bg: #151517; --surface: #1f1f22; --text: #ececee; --muted: #9a9aa0; --border: #34343a; --accent: #6b93ff; --highlight: #3a3018; --highlight-edge: #d89a00; --deadline: #4d4513; --deadline-edge: #f2c200; }
 }
 * { box-sizing: border-box; }
 /* display:flex on labels etc beats the hidden attribute otherwise */
@@ -103,3 +104,13 @@ th button.sort[data-dir="desc"]::after { content: " \25BC"; font-size: 0.65rem; 
 tr.closed { background: var(--bg); }
 tr.closed td:not(:last-child) { opacity: 0.45; }
 tr.closed td, tr.closed a { color: var(--muted); }
+/* outstanding deadline - proper yellow, louder than the follow up one */
+tr.has-deadline { background: var(--deadline); }
+tr.has-deadline td:first-child { box-shadow: inset 4px 0 0 var(--deadline-edge); }
+td.deadline { white-space: nowrap; }
+td.deadline input { width: auto; padding: 4px 6px; font-size: 0.85rem; }
+td.deadline button { margin-left: 4px; padding: 2px 8px; }
+td.deadline.overdue input { color: var(--danger); font-weight: 600; }
+.phone-only { display: none; }
+@media (max-width: 600px) { .phone-only { display: inline; font-size: 0.85rem; color: var(--muted); } }
+@media (prefers-color-scheme: dark) { .status-online_assessment { color: #7fb0ff; } }

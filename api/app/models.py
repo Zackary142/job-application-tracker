@@ -40,6 +40,8 @@ class ApplicationIn(BaseModel):
     skills: list[str] = Field(default_factory=list, max_length=20)
     # ticked once i've chased them up. 2 weeks with no reply and this unticked = highlighted
     followed_up: bool = False
+    # something i need to do by a date (online test, form etc). set = row goes yellow
+    deadline_on: date | None = None
 
 
 class Application(ApplicationIn):

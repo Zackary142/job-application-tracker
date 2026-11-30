@@ -78,6 +78,7 @@
       <label class="wide">Experience needed <input name="experience" maxlength="500"></label>
       <label class="wide">Skills <input name="skills" placeholder="comma separated, e.g. AWS, Terraform"></label>
       <label class="wide">Job URL <input name="url" type="url" placeholder="https://"></label>
+      <label>Outstanding deadline? <input name="deadline_on" type="date"></label>
       <label class="checkbox wide"><input type="checkbox" name="followed_up"> Sent a follow-up email</label>
       <label class="wide">Notes <textarea name="notes" rows="2" maxlength="2000"></textarea></label>
       <div class="actions wide">
@@ -99,6 +100,7 @@
         <option value="location:asc">Location (A-Z)</option>
         <option value="status:asc">Status</option>
         <option value="closes_on:asc">Closes (soonest first)</option>
+        <option value="deadline_on:asc">Deadline (soonest first)</option>
         <option value="followed_up:asc">Follow up? (not done first)</option>
       </select>
     </label>
@@ -114,6 +116,7 @@
           <th><button type="button" class="sort" data-sort="status">Status</button></th>
           <th><button type="button" class="sort" data-sort="applied_on">Applied</button></th>
           <th><button type="button" class="sort" data-sort="closes_on">Closes</button></th>
+          <th><button type="button" class="sort" data-sort="deadline_on">Outstanding deadline?</button></th>
           <th><button type="button" class="sort" data-sort="followed_up">Follow up?</button></th>
           <th></th>
         </tr>

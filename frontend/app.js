@@ -48,6 +48,11 @@ function render() {
         tr.className = "needs-follow-up";
         tr.title = "No reply for 2+ weeks - time to send a follow-up";
       }
+      // deadline beats follow up, its more urgent
+      if (hasDeadline(app)) {
+        tr.className = "has-deadline";
+        tr.title = `Deadline ${app.deadline_on}`;
+      }
       const company = app.url
         ? Object.assign(document.createElement("a"), { href: app.url, textContent: app.company, target: "_blank", rel: "noopener" })
         : document.createTextNode(app.company);
@@ -61,7 +66,7 @@ function render() {
         td.append(value);
         tr.append(td);
       });
-      tr.append(followUpCell(app));
+      tr.append(deadlineCell(app), followUpCell(app));
       const actions = document.createElement("td");
       const wrap = document.createElement("div");
       wrap.className = "row-actions";
@@ -179,6 +184,46 @@ function needsFollowUp(app) {
   return days >= FOLLOW_UP_DAYS;
 }
 
+// got a date in and the application isnt dead
+function hasDeadline(app) {
+  return Boolean(app.deadline_on) && !["rejected", "withdrawn"].includes(app.status);
+}
+
+// date box right in the table, x to clear it once its done
+function deadlineCell(app) {
+  const td = document.createElement("td");
+  td.className = "deadline";
+  const today = new Date().toISOString().slice(0, 10);
+  if (app.deadline_on && app.deadline_on < today) td.classList.add("overdue");
+  const input = Object.assign(document.createElement("input"), { type: "date", value: app.deadline_on ?? "" });
+  input.setAttribute("aria-label", `Outstanding deadline for ${app.company}`);
+  const save = async (value) => {
+    input.disabled = true;
+    try {
+      const updated = await request(`/applications/${app.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ ...app, deadline_on: value || null }),
+      });
+      if (updated) Object.assign(app, updated);
+      render();
+    } catch (err) {
+      input.value = app.deadline_on ?? "";
+      input.disabled = false;
+      errorEl.textContent = err.message;
+    }
+  };
+  input.addEventListener("change", () => save(input.value));
+  // headers are hidden on phones so it needs saying what the date is
+  td.append(Object.assign(document.createElement("span"), { className: "phone-only", textContent: "Deadline " }), input);
+  if (app.deadline_on) {
+    const clear = button("\u00d7", () => save(""));
+    clear.title = "Done - clear the deadline";
+    clear.setAttribute("aria-label", `Clear deadline for ${app.company}`);
+    td.append(clear);
+  }
+  return td;
+}
+
 // tick box in the table so you dont have to open the edit form
 function followUpCell(app) {
   const td = document.createElement("td");
@@ -272,6 +317,7 @@ form.addEventListener("submit", async (event) => {
   delete data.id;
   if (!data.url) delete data.url;
   if (!data.closes_on) delete data.closes_on;
+  if (!data.deadline_on) data.deadline_on = null; // null clears it, missing would too but be explicit
   if (!data.work_mode) delete data.work_mode;
   data.skills = data.skills.split(",").map((s) => s.trim()).filter(Boolean);
   data.followed_up = form.elements.followed_up.checked; // unticked boxes arent in FormData
