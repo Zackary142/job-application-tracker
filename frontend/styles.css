@@ -46,11 +46,6 @@ a { color: var(--accent); }
 .status-interviewing, .status-assessment_centre { color: #b26a00; }
 .status-online_assessment { color: #1565c0; }
 .status-rejected, .status-withdrawn { color: var(--muted); }
-@media (max-width: 600px) {
-  thead { display: none; }
-  tr { display: grid; grid-template-columns: 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--border); }
-  td { border: none; padding: 4px 12px; }
-}
 .title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .account { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
 .auth form { max-width: 380px; grid-template-columns: 1fr; }
@@ -115,3 +110,40 @@ td.deadline.overdue input { color: var(--danger); font-weight: 600; }
 .phone-only { display: none; }
 @media (max-width: 600px) { .phone-only { display: inline; font-size: 0.85rem; color: var(--muted); } }
 @media (prefers-color-scheme: dark) { .status-online_assessment { color: #7fb0ff; } }
+
+/* --- phones: each application is a card instead of a squashed table row --- */
+@media (max-width: 600px) {
+  header, main { padding: 0 12px; }
+  table, tbody { display: block; background: none; }
+  .table-wrap { overflow: visible; }
+  thead { display: none; }
+  tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 10px;
+  }
+  td { border: none; padding: 0; font-size: 0.95rem; min-width: 0; overflow-wrap: anywhere; }
+  td.blank { display: none; }
+  td[data-label]::before {
+    content: attr(data-label); display: block;
+    font-size: 0.75rem; color: var(--muted); margin-bottom: 2px;
+  }
+  /* company + status on top, role under it, then the details 2 per row */
+  .c-company { grid-row: 1; grid-column: 1; font-weight: 600; font-size: 1.05rem; }
+  .c-status { grid-row: 1; grid-column: 2; text-align: right; font-size: 0.9rem; }
+  .c-role { grid-row: 2; grid-column: 1 / -1; margin-top: -6px; color: var(--muted); }
+  .c-location, td.deadline { grid-column: 1 / -1; }
+  td.deadline { display: flex; align-items: center; gap: 6px; }
+  td.deadline input { flex: 1; min-width: 0; }
+  td.follow-up { align-self: center; }
+  td.follow-up label { flex-direction: row; align-items: center; gap: 8px; }
+  .c-actions { align-self: center; }
+  .c-actions .row-actions button { padding: 6px 14px; font-size: 0.85rem; }
+  /* the coloured edge goes on the card itself */
+  tr.needs-follow-up td:first-child, tr.has-deadline td:first-child { box-shadow: none; }
+  tr.needs-follow-up { border-color: var(--highlight-edge); box-shadow: inset 4px 0 0 var(--highlight-edge); }
+  tr.has-deadline { border-color: var(--deadline-edge); box-shadow: inset 4px 0 0 var(--deadline-edge); }
+  tr.closed td:not(:last-child) { opacity: 0.5; }
+  .stat { padding: 6px 12px; }
+  .stat strong { font-size: 1.2rem; }
+}

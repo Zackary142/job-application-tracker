@@ -57,17 +57,28 @@ function render() {
         ? Object.assign(document.createElement("a"), { href: app.url, textContent: app.company, target: "_blank", rel: "noopener" })
         : document.createTextNode(app.company);
       // append/textContent not innerHTML - avoids xss from notes etc
-      const closes = app.closes_on ? `closes ${app.closes_on}` : "";
-      const cells = [company, app.role, app.salary, app.bonus ?? "", where(app), STATUS_LABELS[app.status] ?? app.status, app.applied_on, closes];
-      cells.forEach((value, i) => {
+      // [class, label on phones, value]. label only shows on phones where theres no headers
+      const cells = [
+        ["c-company", "", company],
+        ["c-role", "", app.role],
+        ["c-salary", "Salary", app.salary],
+        ["c-bonus", "Bonus", app.bonus ?? ""],
+        ["c-location", "Location", where(app)],
+        [`c-status status status-${app.status}`, "", STATUS_LABELS[app.status] ?? app.status],
+        ["c-applied", "Applied", app.applied_on],
+        [`c-closes${closingSoon(app) ? " closing-soon" : ""}`, "Closes", app.closes_on ?? ""],
+      ];
+      for (const [cls, label, value] of cells) {
         const td = document.createElement("td");
-        if (i === 5) td.className = `status status-${app.status}`;
-        if (i === 7 && closingSoon(app)) td.className = "closing-soon";
-        td.append(value);
+        td.className = cls;
+        if (label) td.dataset.label = label;
+        if (value === "" || value == null) td.classList.add("blank"); // hidden on phones
+        td.append(value ?? "");
         tr.append(td);
-      });
+      }
       tr.append(deadlineCell(app), followUpCell(app));
       const actions = document.createElement("td");
+      actions.className = "c-actions";
       const wrap = document.createElement("div");
       wrap.className = "row-actions";
       wrap.append(button("Edit", () => startEdit(app)), button("Delete", () => remove(app)));
