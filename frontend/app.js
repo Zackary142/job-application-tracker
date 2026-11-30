@@ -212,7 +212,17 @@ function deadlineCell(app) {
       errorEl.textContent = err.message;
     }
   };
-  input.addEventListener("change", () => save(input.value));
+  // typing the year fires change on the first digit (year 0002) which saved + redrew
+  // the table mid typing. so only save once its a real year, or when you click off it
+  const realYear = (v) => Number(v.slice(0, 4)) >= 2000;
+  input.addEventListener("change", () => {
+    if (realYear(input.value)) save(input.value);
+  });
+  input.addEventListener("blur", () => {
+    if (input.disabled || input.value === (app.deadline_on ?? "")) return;
+    if (!input.value || realYear(input.value)) save(input.value);
+    else input.value = app.deadline_on ?? ""; // half typed rubbish, put it back
+  });
   // headers are hidden on phones so it needs saying what the date is
   td.append(Object.assign(document.createElement("span"), { className: "phone-only", textContent: "Deadline " }), input);
   if (app.deadline_on) {
