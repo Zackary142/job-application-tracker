@@ -32,9 +32,9 @@ class ApplicationIn(BaseModel):
     # old items in dynamo dont have them so they need defaults
     salary: str = Field(default="", max_length=200)
     bonus: str = Field(default="", max_length=200)
-    experience: str = Field(default="", max_length=300)
+    experience: str = Field(default="", max_length=500)
     closes_on: date | None = None
-    location: str = Field(default="", max_length=100)
+    location: str = Field(default="", max_length=200)
     work_mode: WorkMode | None = None
     job_type: str = Field(default="", max_length=100)
     skills: list[str] = Field(default_factory=list, max_length=20)

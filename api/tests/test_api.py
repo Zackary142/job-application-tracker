@@ -316,3 +316,13 @@ def test_new_stages(client):
     assert app["status"] == "online_assessment"
     res = client.put(f"/applications/{app['id']}", json={**SAMPLE, "status": "assessment_centre"})
     assert res.json()["status"] == "assessment_centre"
+
+
+def test_extract_cuts_long_values_to_what_save_accepts(client, fake_ai):
+    # the ai wrote an essay for location once and then saving the form 422'd
+    fake_ai(response=fake_response(location="London " * 60, experience="x" * 900))
+    body = client.post("/extract", json={"text": AD}).json()
+    assert len(body["location"]) <= 200 and body["location"].endswith("...")
+    assert len(body["experience"]) <= 500
+    saved = client.post("/applications", json={**SAMPLE, **body})
+    assert saved.status_code == 201

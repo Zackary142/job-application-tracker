@@ -23,9 +23,19 @@ async function request(path, options = {}) {
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${res.status})`);
+    throw new Error(errorText(body.detail, res.status));
   }
   return res.status === 204 ? null : res.json();
+}
+
+// 422s from fastapi come back as a list, turn the first one into something readable
+// e.g. "Location: String should have at most 200 characters"
+function errorText(detail, status) {
+  if (typeof detail === "string") return detail;
+  const first = Array.isArray(detail) && detail[0];
+  if (!first?.msg) return `Request failed (${status})`;
+  const field = String(first.loc?.at(-1) ?? "").replace(/_/g, " ");
+  return field ? `${field[0].toUpperCase()}${field.slice(1)}: ${first.msg}` : first.msg;
 }
 
 function render() {

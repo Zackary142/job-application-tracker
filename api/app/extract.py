@@ -8,7 +8,7 @@ import anthropic
 from anthropic import AnthropicBedrock
 from pydantic import BaseModel, Field
 
-from app.models import WorkMode
+from app.models import ApplicationIn, WorkMode
 
 # haiku 4.5 - cheap and fine for this. haiku 5.5 isnt enabled on my bedrock account.
 # london doesnt host haiku 4.5 itself so this is the EU inference profile, which
@@ -87,4 +87,23 @@ def extract_job_ad(text: str, client: AnthropicBedrock | None = None) -> dict:
     except ValueError:
         result["closes_on"] = None
     result["skills"] = result["skills"][:10]
+    # the ai sometimes writes an essay for experience/location. cut it to what the
+    # api will actually save, otherwise hitting save on the form 422s
+    for key, value in result.items():
+        if isinstance(value, str):
+            result[key] = _clip(value, key)
     return result
+
+
+def _clip(value: str, key: str) -> str:
+    limit = next(
+        (
+            m.max_length
+            for m in ApplicationIn.model_fields[key].metadata
+            if hasattr(m, "max_length")
+        ),
+        None,
+    )
+    if not limit or len(value) <= limit:
+        return value
+    return value[: limit - 3].rstrip() + "..."
